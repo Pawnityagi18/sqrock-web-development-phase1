@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DrivePulse | Luxury & Exotic Car Rental System</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+  
+  <!-- React & Babel CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    .file-upload-box {
+      border: 1px dashed var(--accent-yellow);
+      background: var(--bg-input);
+      border-radius: 4px;
+      padding: 0.85rem;
+      text-align: center;
+      margin-bottom: 1rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .file-upload-box input[type="file"] {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React Application Script -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    const INITIAL_CARS = [
+      {
+        id: 1,
+        name: "Range Rover Velar",
+        category: "SUV",
+        brand: "Land Rover",
+        pricePerDay: 600,
+        seats: 5,
+        fuel: "Gasoline",
+        transmission: "Automatic",
+        available: true,
+        rating: 4.9,
+        image: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=800&q=80",
+        features: ["R-Dynamic", "AWD", "Meridian Audio", "Panoramic Roof"]
+      },
+      {
+        id: 2,
+        name: "Mercedes S-Class",
+        category: "LUXURY",
+        brand: "Mercedes-Benz",
+        pricePerDay: 400,
+        seats: 5,
+        fuel: "Gasoline",
+        transmission: "Automatic",
+        available: true,
+        rating: 5.0,
+        image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=800&q=80",
+        features: ["S 450", "Executive Rear Seats", "Burmester 3D", "Air Suspension"]
+      },
+      {
+        id: 3,
+        name: "Toyota Highlander",
+        category: "SUV",
+        brand: "Toyota",
+        pricePerDay: 300,
+        seats: 7,
+        fuel: "Hybrid",
+        transmission: "Automatic",
+        available: true,
+        rating: 4.8,
+        image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80",
+        features: ["H 500", "AWD", "Leather Interior", "Safety Sense"]
+      },
+      {
+        id: 4,
+        name: "Porsche 911 GT3",
+        category: "SPORTCAR",
+        brand: "Porsche",
+        pricePerDay: 750,
+        seats: 2,
+        fuel: "Gasoline",
+        transmission: "PDK Auto",
+        available: true,
+        rating: 5.0,
+        image: "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=800&q=80",
+        features: ["502 HP", "Track Package", "Sport Exhaust", "Carbon Bucket Seats"]
+      },
+      {
+        id: 5,
+        name: "Tesla Model S Plaid",
+        category: "LUXURY",
+        brand: "Tesla",
+        pricePerDay: 500,
+        seats: 5,
+        fuel: "Electric",
+        transmission: "Automatic",
+        available: true,
+        rating: 4.9,
+        image: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80",
+        features: ["1,020 HP", "Tri-Motor AWD", "Autopilot", "Yoke Steering"]
+      },
+      {
+        id: 6,
+        name: "BMW M5 Competition",
+        category: "SPORTCAR",
+        brand: "BMW",
+        pricePerDay: 550,
+        seats: 5,
+        fuel: "Gasoline",
+        transmission: "Automatic",
+        available: true,
+        rating: 4.9,
+        image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80",
+        features: ["617 HP V8", "xDrive AWD", "M Carbon Ceramic", "Laserlight"]
+      }
+    ];
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('ALL');
+      const [searchTerm, setSearchTerm] = useState('');
+      const [selectedCar, setSelectedCar] = useState(null);
+      const [showBookingModal, setShowBookingModal] = useState(false);
+      const [viewMode, setViewMode] = useState('home');
+
+      const [cars, setCars] = useState(() => {
+        const saved = localStorage.getItem('dp_cars');
+        return saved ? JSON.parse(saved) : INITIAL_CARS;
+      });
+
+      const [bookings, setBookings] = useState(() => {
+        const saved = localStorage.getItem('dp_bookings');
+        return saved ? JSON.parse(saved) : [];
+      });
+
+      const [confirmedBooking, setConfirmedBooking] = useState(null);
+
+      const [bookingForm, setBookingForm] = useState({
+        fullName: '',
+        email: '',
+        phone: '',
+        licenseFile: null,
+        licenseFileName: '',
+        pickupDate: new Date().toISOString().split('T')[0],
+        returnDate: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
+        insurance: true
+      });
+
+      const [contactInquiry, setContactInquiry] = useState({
+        name: '',
+        email: '',
+        phone: '',
+        message: ''
+      });
+
+      useEffect(() => {
+        localStorage.setItem('dp_cars', JSON.stringify(cars));
+      }, [cars]);
+
+      useEffect(() => {
+        localStorage.setItem('dp_bookings', JSON.stringify(bookings));
+      }, [bookings]);
+
+      const filteredCars = useMemo(() => {
+        return cars.filter(c => {
+          const matchCategory = activeTab === 'ALL' || c.category.toUpperCase() === activeTab.toUpperCase();
+          const matchSearch = c.name.toLowerCase().includes(searchTerm.toLowerCase()) || c.brand.toLowerCase().includes(searchTerm.toLowerCase());
+          return matchCategory && matchSearch;
+        });
+      }, [cars, activeTab, searchTerm]);
+
+      const navigateTo = (view, sectionId = null) => {
+        setViewMode(view);
+        if (sectionId) {
+          setTimeout(() => {
+            const el = document.getElementById(sectionId);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }, 100);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+
+      const handleLicenseFileUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          setBookingForm(prev => ({ ...prev, licenseFile: file, licenseFileName: file.name }));
+        }
+      };
+
+      const calculateCost = (car, form) => {
+        if (!car) return { days: 0, total: 0 };
+        const start = new Date(form.pickupDate);
+        const end = new Date(form.returnDate);
+        const diffTime = Math.abs(end - start);
+        const days = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+        const subtotal = days * car.pricePerDay;
+        const insurance = form.insurance ? days * 25 : 0;
+        return { days, subtotal, insurance, total: subtotal + insurance };
+      };
+
+      const handleOpenBooking = (car) => {
+        setSelectedCar(car);
+        setShowBookingModal(true);
+        setConfirmedBooking(null);
+      };
+
+      const handleCreateBooking = (e) => {
+        e.preventDefault();
+        const costs = calculateCost(selectedCar, bookingForm);
+        const record = {
+          id: 'DP-' + Math.floor(100000 + Math.random() * 900000),
+          car: selectedCar,
+          user: { fullName: bookingForm.fullName, email: bookingForm.email, phone: bookingForm.phone, licenseFile: bookingForm.licenseFileName || 'DriverLicense.jpg' },
+          dates: { pickup: bookingForm.pickupDate, return: bookingForm.returnDate, days: costs.days },
+          costs: costs,
+          createdAt: new Date().toLocaleDateString(),
+          status: 'VERIFIED'
+        };
+
+        setBookings([record, ...bookings]);
+        setConfirmedBooking(record);
+      };
+
+      const handleInquirySubmit = (e) => {
+        e.preventDefault();
+        alert(`Thank you ${contactInquiry.name}! Your inquiry has been sent to DrivePulse support.`);
+        setContactInquiry({ name: '', email: '', phone: '', message: '' });
+      };
+
+      return (
+        <div className="app">
+          {/* Top Header Bar */}
+          <header className="header-bar">
+            <a href="#" className="brand-block" onClick={() => navigateTo('home')}>
+              <span className="title-main">DRIVEPULSE</span>
+              <span className="title-sub">RENTALS</span>
+            </a>
+
+            <ul className="nav-center">
+              <li><span className={`nav-link ${viewMode === 'home' ? 'active' : ''}`} onClick={() => navigateTo('home')}>HOME</span></li>
+              <li><span className={`nav-link ${viewMode === 'garage' ? 'active' : ''}`} onClick={() => navigateTo('garage')}>MY GARAGE ({bookings.length})</span></li>
+              <li><span className={`nav-link ${viewMode === 'about' ? 'active' : ''}`} onClick={() => navigateTo('about')}>ABOUT US</span></li>
+              <li><span className={`nav-link ${viewMode === 'specials' ? 'active' : ''}`} onClick={() => navigateTo('specials')}>TODAYS SPECIALS</span></li>
+              <li><span className={`nav-link ${viewMode === 'contact' ? 'active' : ''}`} onClick={() => navigateTo('contact')}>CONTACTS</span></li>
+            </ul>
+
+            <div className="header-right">
+              <a href="tel:+18005553748" className="phone-btn">
+                <i className="fa-solid fa-phone"></i> +1 (800) 555-DRIVE
+              </a>
+              <button className="icon-btn" title="View Garage" onClick={() => navigateTo('garage')}>
+                <i className="fa-solid fa-car-side"></i>
+              </button>
+            </div>
+          </header>
+
+          {/* Vertical Social Sidebar */}
+          <aside className="social-sidebar">
+            <a href="#"><i className="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i className="fa-brands fa-twitter"></i></a>
+            <a href="#"><i className="fa-brands fa-instagram"></i></a>
+            <a href="#"><i className="fa-brands fa-whatsapp"></i></a>
+          </aside>
+
+          {/* Main Content */}
+          <main className="main-wrapper">
+            {/* HOME VIEW */}
+            {viewMode === 'home' && (
+              <>
+                {/* Hero Section */}
+                <section className="hero-section">
+                  <div className="container hero-grid">
+                    <div className="hero-content">
+                      <h1>LUXURY<br />LIFESTYLE<br />RENTALS</h1>
+                      <p className="model-highlight">THE AMG GLE COUPÉ 2018</p>
+                      <div className="price-tag-big">$ 600 <span>/ Per Day</span></div>
+                      <button className="btn-outline-gold" onClick={() => navigateTo('specials')}>
+                        DRIVE NOW <i className="fa-solid fa-arrow-right"></i>
+                      </button>
+                    </div>
+                    <div className="hero-image-wrap">
+                      <img src="https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1200&q=80" alt="Mercedes AMG Coupe" />
+                    </div>
+                  </div>
+                </section>
+
+                {/* Today's Specials Section */}
+                <section className="specials-section">
+                  <div className="container">
+                    <div className="section-header-row">
+                      <h2>TODAYS SPECIALS</h2>
+                      <div className="filter-pills">
+                        {['ALL', 'SUV', 'LUXURY', 'SPORTCAR'].map(cat => (
+                          <button 
+                            key={cat} 
+                            className={`pill-btn ${activeTab === cat ? 'active' : ''}`}
+                            onClick={() => setActiveTab(cat)}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="cars-grid">
+                      {filteredCars.map(car => (
+                        <div key={car.id} className="car-item-card">
+                          <img src={car.image} alt={car.name} className="car-thumb" />
+                          <h3 className="car-name">{car.name}</h3>
+                          <p className="car-subtitle">{car.brand} • {car.category}</p>
+                          
+                          <div className="car-price-row">
+                            <div className="price-text">${car.pricePerDay} <span>/ Per Day</span></div>
+                            <button className="btn-drive" onClick={() => handleOpenBooking(car)}>
+                              DRIVE NOW <i className="fa-solid fa-arrow-right"></i>
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Service Specs Row */}
+                    <div className="specs-row">
+                      <div className="spec-block">
+                        <i className="fa-solid fa-gauge-high"></i>
+                        <div>
+                          <h4>MILEAGE UNLIMITED</h4>
+                          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Drive freely with zero mileage limitations.</p>
+                        </div>
+                      </div>
+                      <div className="spec-block">
+                        <i className="fa-solid fa-user-check"></i>
+                        <div>
+                          <h4>PICK UP SERVICE</h4>
+                          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Concierge airport delivery and pickup.</p>
+                        </div>
+                      </div>
+                      <div className="spec-block">
+                        <i className="fa-solid fa-truck-ramp-box"></i>
+                        <div>
+                          <h4>DELIVERY TO DOOR</h4>
+                          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>White-glove delivery directly to your door.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </>
+            )}
+
+            {/* SPECIALS / GARAGE CATALOG VIEW */}
+            {viewMode === 'specials' && (
+              <section className="specials-section" style={{ padding: '4rem 0' }}>
+                <div className="container">
+                  <div className="section-header-row">
+                    <h2>FULL VEHICLE FLEET</h2>
+                    <div className="filter-pills">
+                      {['ALL', 'SUV', 'LUXURY', 'SPORTCAR'].map(cat => (
+                        <button 
+                          key={cat} 
+                          className={`pill-btn ${activeTab === cat ? 'active' : ''}`}
+                          onClick={() => setActiveTab(cat)}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: '2rem' }}>
+                    <input 
+                      type="text" 
+                      className="input-dark" 
+                      placeholder="Search car by name or brand..." 
+                      value={searchTerm} 
+                      onChange={e => setSearchTerm(e.target.value)} 
+                    />
+                  </div>
+
+                  <div className="cars-grid">
+                    {filteredCars.map(car => (
+                      <div key={car.id} className="car-item-card">
+                        <img src={car.image} alt={car.name} className="car-thumb" />
+                        <h3 className="car-name">{car.name}</h3>
+                        <p className="car-subtitle">{car.brand} • {car.category}</p>
+                        <div className="car-price-row">
+                          <div className="price-text">${car.pricePerDay} <span>/ Per Day</span></div>
+                          <button className="btn-drive" onClick={() => handleOpenBooking(car)}>
+                            DRIVE NOW <i className="fa-solid fa-arrow-right"></i>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* ABOUT US VIEW */}
+            {viewMode === 'about' && (
+              <section className="container" style={{ padding: '4rem 0' }}>
+                <span className="yellow-badge">ABOUT DRIVEPULSE</span>
+                <h2 style={{ fontSize: '3rem', fontWeight: '900', margin: '1rem 0 2rem' }}>LUXURY FLEET & CONCIERGE</h2>
+                <p style={{ fontSize: '1.1rem', color: 'var(--text-gray)', maxWidth: '800px', marginBottom: '3rem' }}>
+                  DrivePulse is a premier luxury vehicle rental service offering hand-picked exotic sports cars, executive sedans, and high-performance SUVs with white-glove concierge delivery.
+                </p>
+
+                <div className="specs-row" style={{ borderTop: 'none', paddingTop: 0 }}>
+                  <div className="spec-block">
+                    <i className="fa-solid fa-shield-halved"></i>
+                    <div>
+                      <h4>FULL INSURANCE COVERAGE</h4>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Comprehensive zero-deductible insurance protection.</p>
+                    </div>
+                  </div>
+                  <div className="spec-block">
+                    <i className="fa-solid fa-clock"></i>
+                    <div>
+                      <h4>24/7 ROADSIDE SUPPORT</h4>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Instant assistance anywhere, anytime.</p>
+                    </div>
+                  </div>
+                  <div className="spec-block">
+                    <i className="fa-solid fa-gem"></i>
+                    <div>
+                      <h4>VERIFIED CONDITION</h4>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Every car undergoes 150-point inspection before delivery.</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* MY GARAGE / BOOKINGS VIEW */}
+            {viewMode === 'garage' && (
+              <div className="container" style={{ padding: '4rem 0' }}>
+                <span className="yellow-badge">MY RESERVATIONS</span>
+                <h2 style={{ fontSize: '2.5rem', fontWeight: '900', margin: '1rem 0 2rem' }}>GARAGE BOOKINGS ({bookings.length})</h2>
+                {bookings.length === 0 ? (
+                  <div style={{ background: 'var(--bg-card)', padding: '3rem', borderRadius: '8px', textAlign: 'center' }}>
+                    <i className="fa-solid fa-car-side" style={{ fontSize: '3rem', color: 'var(--accent-yellow)', marginBottom: '1rem' }}></i>
+                    <h3>No active reservations in your garage</h3>
+                    <p style={{ color: 'var(--text-gray)', margin: '0.5rem 0 1.5rem' }}>Browse our luxury fleet and book your dream car!</p>
+                    <button className="btn-yellow-solid" style={{ width: 'auto', padding: '0.75rem 2rem' }} onClick={() => navigateTo('specials')}>
+                      BROWSE FLEET
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                    {bookings.map(b => (
+                      <div key={b.id} style={{ background: 'var(--bg-card)', padding: '2rem', border: '1px solid var(--border-yellow)', borderRadius: '8px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                          <h3 style={{ color: 'var(--accent-yellow)', fontSize: '1.4rem' }}>{b.car.name}</h3>
+                          <span className="yellow-badge">#{b.id}</span>
+                        </div>
+                        <p style={{ color: 'var(--text-gray)' }}>Renter: {b.user.fullName} ({b.user.phone})</p>
+                        <p style={{ color: 'var(--text-gray)' }}>License File: <strong>{b.user.licenseFile}</strong></p>
+                        <p style={{ color: 'var(--text-gray)' }}>Dates: {b.dates.pickup} to {b.dates.return} ({b.dates.days} Days)</p>
+                        <p style={{ fontWeight: '800', color: 'var(--accent-yellow)', marginTop: '0.5rem' }}>Total Paid: ${b.costs.total}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* CONTACTS VIEW */}
+            {(viewMode === 'contact' || viewMode === 'home') && (
+              <section className="contact-section" id="contact">
+                <div className="container contact-grid">
+                  <div>
+                    <div className="brand-block" style={{ width: '200px', height: '90px', marginBottom: '2rem' }}>
+                      <span className="title-main">DRIVEPULSE</span>
+                      <span className="title-sub">RENTALS</span>
+                    </div>
+                    <p style={{ color: 'var(--text-gray)', marginBottom: '1rem' }}>100 Innovation Way, Tech Park</p>
+                    <p style={{ fontWeight: '800', fontSize: '1.2rem', marginBottom: '0.5rem' }}>+1 (800) 555-DRIVE</p>
+                    <p style={{ color: 'var(--accent-yellow)' }}>support@drivepulse.com</p>
+                  </div>
+
+                  <div>
+                    <h3 style={{ fontSize: '1.5rem', fontWeight: '800', marginBottom: '1.5rem' }}>QUICK INQUIRY</h3>
+                    <form onSubmit={handleInquirySubmit}>
+                      <input 
+                        type="text" 
+                        required 
+                        className="input-dark" 
+                        placeholder="Name" 
+                        value={contactInquiry.name} 
+                        onChange={e => setContactInquiry({ ...contactInquiry, name: e.target.value })} 
+                      />
+                      <input 
+                        type="email" 
+                        required 
+                        className="input-dark" 
+                        placeholder="Email" 
+                        value={contactInquiry.email} 
+                        onChange={e => setContactInquiry({ ...contactInquiry, email: e.target.value })} 
+                      />
+                      <input 
+                        type="tel" 
+                        className="input-dark" 
+                        placeholder="Phone" 
+                        value={contactInquiry.phone} 
+                        onChange={e => setContactInquiry({ ...contactInquiry, phone: e.target.value })} 
+                      />
+                      <textarea 
+                        rows="4" 
+                        className="input-dark" 
+                        placeholder="Message" 
+                        value={contactInquiry.message} 
+                        onChange={e => setContactInquiry({ ...contactInquiry, message: e.target.value })}
+                      ></textarea>
+
+                      <button type="submit" className="btn-yellow-solid">SEND</button>
+                    </form>
+                  </div>
+                </div>
+              </section>
+            )}
+          </main>
+
+          {/* Booking Modal */}
+          {showBookingModal && selectedCar && (
+            <div className="modal-overlay">
+              <div className="modal-card">
+                <button className="modal-close" onClick={() => setShowBookingModal(false)}>
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+
+                {!confirmedBooking ? (
+                  <>
+                    <span className="yellow-badge">RENTAL RESERVATION</span>
+                    <h2 style={{ fontSize: '1.8rem', margin: '0.5rem 0 1.5rem' }}>{selectedCar.name}</h2>
+
+                    <form onSubmit={handleCreateBooking}>
+                      <input 
+                        type="text" 
+                        required 
+                        className="input-dark" 
+                        placeholder="Full Name" 
+                        value={bookingForm.fullName} 
+                        onChange={e => setBookingForm({ ...bookingForm, fullName: e.target.value })} 
+                      />
+                      <input 
+                        type="email" 
+                        required 
+                        className="input-dark" 
+                        placeholder="Email Address" 
+                        value={bookingForm.email} 
+                        onChange={e => setBookingForm({ ...bookingForm, email: e.target.value })} 
+                      />
+                      <input 
+                        type="tel" 
+                        required 
+                        className="input-dark" 
+                        placeholder="Phone Number" 
+                        value={bookingForm.phone} 
+                        onChange={e => setBookingForm({ ...bookingForm, phone: e.target.value })} 
+                      />
+
+                      {/* Driver License Photo / ID File Upload Box */}
+                      <div className="file-upload-box">
+                        <i className="fa-solid fa-id-card" style={{ color: 'var(--accent-yellow)', fontSize: '1.2rem', marginBottom: '0.25rem' }}></i>
+                        <div style={{ fontSize: '0.85rem', color: 'var(--text-gray)' }}>
+                          {bookingForm.licenseFileName ? `Uploaded File: ${bookingForm.licenseFileName}` : 'Upload Driver License / ID Document Photo'}
+                        </div>
+                        <input type="file" accept="image/*,.pdf" onChange={handleLicenseFileUpload} />
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                        <div>
+                          <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>PICKUP DATE</label>
+                          <input 
+                            type="date" 
+                            required 
+                            className="input-dark" 
+                            value={bookingForm.pickupDate} 
+                            onChange={e => setBookingForm({ ...bookingForm, pickupDate: e.target.value })} 
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>RETURN DATE</label>
+                          <input 
+                            type="date" 
+                            required 
+                            className="input-dark" 
+                            value={bookingForm.returnDate} 
+                            onChange={e => setBookingForm({ ...bookingForm, returnDate: e.target.value })} 
+                          />
+                        </div>
+                      </div>
+
+                      {(() => {
+                        const costs = calculateCost(selectedCar, bookingForm);
+                        return (
+                          <div style={{ background: 'var(--bg-input)', padding: '1rem', borderRadius: '4px', margin: '1rem 0 1.5rem', border: '1px solid var(--border-dark)' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.9rem' }}>
+                              <span>Duration:</span>
+                              <strong>{costs.days} Days</strong>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.2rem', fontWeight: '800', color: 'var(--accent-yellow)', borderTop: '1px solid var(--border-dark)', paddingTop: '0.5rem' }}>
+                              <span>Total Amount:</span>
+                              <span>${costs.total}</span>
+                            </div>
+                          </div>
+                        );
+                      })()}
+
+                      <button type="submit" className="btn-yellow-solid">CONFIRM & DRIVE NOW</button>
+                    </form>
+                  </>
+                ) : (
+                  <div style={{ textAlign: 'center' }}>
+                    <i className="fa-solid fa-circle-check" style={{ fontSize: '4rem', color: 'var(--accent-yellow)', marginBottom: '1rem' }}></i>
+                    <h2>RESERVATION CONFIRMED!</h2>
+                    <p style={{ color: 'var(--text-gray)', margin: '1rem 0 1.5rem' }}>
+                      Booking ID <strong>#{confirmedBooking.id}</strong> issued for {confirmedBooking.car.name}.
+                    </p>
+                    <button className="btn-yellow-solid" onClick={() => { setShowBookingModal(false); navigateTo('garage'); }}>
+                      VIEW IN MY GARAGE
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Footer */}
+          <footer className="footer">
+            <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>© 2026 DrivePulse Luxury Rentals. Task 1 Car Rental Management System.</p>
+              <p style={{ fontSize: '0.85rem', color: 'var(--accent-yellow)' }}>Sqrock IT Solutions Internship Phase 1</p>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sqrock IT Solutions | Web Development Internship Projects Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(19, 27, 46, 0.7);
+      --text: #f8fafc;
+      --text-sub: #94a3b8;
+      --accent: #6366f1;
+      --gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+    h1, h2, h3 { font-family: 'Outfit', sans-serif; }
+    .header {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.25) 0%, transparent 60%);
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: var(--accent);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .header h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.75rem;
+    }
+    .header p {
+      color: var(--text-sub);
+      font-size: 1.15rem;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+      flex-grow: 1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+    }
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(99, 102, 241, 0.4);
+      box-shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.3);
+    }
+    .card-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      color: #fff;
+      margin-bottom: 1.5rem;
+    }
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .card-desc {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+    .tech-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+    }
+    .tag {
+      padding: 0.25rem 0.65rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      background: var(--gradient);
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+    .btn:hover {
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <span class="badge">Sqrock IT Solutions • Project Phase 1</span>
+    <h1>Web Development Internship Hub</h1>
+    <p>Completed 3 required tasks built with React 18, Glassmorphism CSS, and responsive state management.</p>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Task 1 Card -->
+      <div class="card">
+        <div>
+          <div class="card-icon"><i class="fa-solid fa-car-side"></i></div>
+          <span style="font-size: 0.8rem; color: var(--accent); font-weight: 700;">TASK 1</span>
+          <h2 class="card-title">Car Rental System</h2>
+          <p class="card-desc">Modern vehicle fleet catalog, search & price calculator, dynamic booking modal, LocalStorage history, and admin dashboard.</p>
+          <div class="tech-tags">
+            <span class="tag">React 18</span>
+            <span class="tag">CSS Glassmorphism</span>
+            <span class="tag">Rental Calculator</span>
+            <span class="tag">Admin Panel</span>
+          </div>
+        </div>
+        <a href="car-rental-system/index.html" class="btn">Launch Application <i className="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <!-- Task 2 Card -->
+      <div class="card">
+        <div>
+          <div class="card-icon" style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%);"><i class="fa-solid fa-mug-hot"></i></div>
+          <span style="font-size: 0.8rem; color: #d97706; font-weight: 700;">TASK 2</span>
+          <h2 class="card-title">Gourmet Cafe & Bistro</h2>
+          <p class="card-desc">Interactive cafe menu, online ordering basket, photo gallery, dark/light theme, and table reservation booking system.</p>
+          <div class="tech-tags">
+            <span class="tag">React 18</span>
+            <span class="tag">Cart System</span>
+            <span class="tag">Table Reservation</span>
+            <span class="tag">Dark Mode</span>
+          </div>
+        </div>
+        <a href="cafe-website/index.html" class="btn" style="background: linear-gradient(135deg, #d97706 0%, #b45309 100%);">Launch Application <i className="fa-solid fa-arrow-right"></i></a>
+      </div>
+
+      <!-- Task 4 Card -->
+      <div class="card">
+        <div>
+          <div class="card-icon" style="background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);"><i class="fa-solid fa-graduation-cap"></i></div>
+          <span style="font-size: 0.8rem; color: #06b6d4; font-weight: 700;">TASK 4</span>
+          <h2 class="card-title">Online Examination System</h2>
+          <p class="card-desc">Timed MCQ assessment portal, ticking countdown timer, question palette navigation, automated grading, and detailed answer review.</p>
+          <div class="tech-tags">
+            <span class="tag">React 18</span>
+            <span class="tag">Countdown Timer</span>
+            <span class="tag">Auto Grading</span>
+            <span class="tag">Answer Review</span>
+          </div>
+        </div>
+        <a href="online-examination-system/index.html" class="btn" style="background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);">Launch Application <i className="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 Sqrock IT Solutions Internship Tasks (Completed Phase 1 Portfolio)</p>
+  </footer>
+</body>
+</html>

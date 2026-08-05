@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamCraft | Digital Examination & Educator Portal</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+  
+  <!-- React & Babel CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* File Upload Dropzone Styling */
+    .file-dropzone {
+      border: 2px dashed var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.05);
+      border-radius: var(--radius-md);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+    .file-dropzone:hover {
+      background: rgba(6, 182, 212, 0.12);
+      border-color: var(--accent-blue);
+    }
+    .file-dropzone input[type="file"] {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .file-preview-thumb {
+      max-width: 120px;
+      max-height: 90px;
+      border-radius: 8px;
+      margin-top: 0.75rem;
+      border: 1px solid var(--border-color);
+      object-fit: cover;
+    }
+    .file-name-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-highlight);
+      padding: 0.4rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--accent-cyan);
+      margin-top: 0.5rem;
+    }
+    .role-toggle-bar {
+      display: flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      border-radius: 30px;
+      padding: 0.25rem;
+      gap: 0.25rem;
+    }
+    .role-pill {
+      padding: 0.5rem 1.25rem;
+      border-radius: 20px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .role-pill.active {
+      background: var(--accent-gradient);
+      color: #fff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    .role-welcome-banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-highlight);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 2.25rem;
+      margin-bottom: 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-main);
+      animation: slideDown 0.3s ease;
+    }
+    .form-wrapper-box {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto 3rem;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 3rem;
+      box-shadow: var(--shadow-main);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Inline React Component Script -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    const INITIAL_EXAMS = [
+      {
+        id: 'web-dev-101',
+        title: 'Frontend Web Development & React Masterclass',
+        subject: 'Web Development',
+        durationMinutes: 10,
+        passingScore: 70,
+        difficulty: 'Medium',
+        creator: 'Prof. Alan Turing',
+        questions: [
+          {
+            id: 1,
+            question: 'Which HTML5 element is used to encapsulate content that is self-contained and independently distributable?',
+            options: ['<section>', '<article>', '<div>', '<aside>'],
+            correct: 1,
+            explanation: '<article> is used for self-contained compositions intended to be independently reusable.'
+          },
+          {
+            id: 2,
+            question: 'In CSS Grid Layout, which property sets the size of explicit grid column tracks?',
+            options: ['grid-template-rows', 'grid-column-gap', 'grid-template-columns', 'grid-auto-flow'],
+            correct: 2,
+            explanation: 'grid-template-columns defines the track names and sizing functions of grid columns.'
+          },
+          {
+            id: 3,
+            question: 'What React hook is used to perform side effects in functional components?',
+            options: ['useState', 'useEffect', 'useMemo', 'useContext'],
+            correct: 1,
+            explanation: 'useEffect handles side effects such as fetching data, DOM subscriptions, or timer setups.'
+          },
+          {
+            id: 4,
+            question: 'What is the purpose of the key prop when rendering lists in React?',
+            options: ['To style list items', 'To help React identify which items have changed or been removed', 'To set CSS z-index', 'To specify keyframes'],
+            correct: 1,
+            explanation: 'Keys give elements a stable identity, allowing React to optimize reconciliation during updates.'
+          }
+        ]
+      },
+      {
+        id: 'js-advanced',
+        title: 'JavaScript & ES6+ Core Principles',
+        subject: 'JavaScript',
+        durationMinutes: 15,
+        passingScore: 80,
+        difficulty: 'Hard',
+        creator: 'Dr. Grace Hopper',
+        questions: [
+          {
+            id: 1,
+            question: 'What is the output of typeof NaN in JavaScript?',
+            options: ['"undefined"', '"number"', '"NaN"', '"object"'],
+            correct: 1,
+            explanation: 'In JavaScript, NaN stands for Not-a-Number, but its official data type is number.'
+          },
+          {
+            id: 2,
+            question: 'Which ES6 feature provides a concise syntax to extract values from arrays or objects into distinct variables?',
+            options: ['Destructuring assignment', 'Spread operator', 'Rest parameters', 'Template literals'],
+            correct: 0,
+            explanation: 'Destructuring assignment allows unpacking values from arrays or properties from objects into variables.'
+          }
+        ]
+      }
+    ];
+
+    function App() {
+      const [theme, setTheme] = useState(localStorage.getItem('ec_theme') || 'dark');
+      const [role, setRole] = useState(() => localStorage.getItem('ec_role') || 'student');
+      const [isCreatorAuthenticated, setIsCreatorAuthenticated] = useState(() => localStorage.getItem('ec_creator_auth') === 'true');
+      
+      const [showAuthModal, setShowAuthModal] = useState(false);
+      const [loginForm, setLoginForm] = useState({ email: 'creator@examcraft.com', passcode: '' });
+      const [authError, setAuthError] = useState('');
+
+      const [viewMode, setViewMode] = useState('catalog');
+
+      const [exams, setExams] = useState(() => {
+        const saved = localStorage.getItem('ec_exams');
+        return saved ? JSON.parse(saved) : INITIAL_EXAMS;
+      });
+
+      const [history, setHistory] = useState(() => {
+        const saved = localStorage.getItem('ec_history');
+        return saved ? JSON.parse(saved) : [];
+      });
+
+      // Active Exam State
+      const [activeExam, setActiveExam] = useState(null);
+      const [currentQIdx, setCurrentQIdx] = useState(0);
+      const [userAnswers, setUserAnswers] = useState({});
+      const [flaggedQ, setFlaggedQ] = useState({});
+      const [timeLeft, setTimeLeft] = useState(0);
+      const [latestResult, setLatestResult] = useState(null);
+      const [showCertificateModal, setShowCertificateModal] = useState(false);
+
+      // Student Verification File State
+      const [studentIdFile, setStudentIdFile] = useState(null);
+      const [studentIdPreview, setStudentIdPreview] = useState(null);
+
+      // Creator New Exam Form State
+      const [newExamForm, setNewExamForm] = useState({
+        title: '',
+        subject: 'Computer Science',
+        durationMinutes: 10,
+        passingScore: 70,
+        difficulty: 'Medium',
+        paperFile: null,
+        paperFileName: '',
+        questions: [
+          { question: '', options: ['', '', '', ''], correct: 0, explanation: '', imageFile: null, imagePreview: null }
+        ]
+      });
+
+      useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('ec_theme', theme);
+      }, [theme]);
+
+      useEffect(() => {
+        localStorage.setItem('ec_role', role);
+        localStorage.setItem('ec_creator_auth', isCreatorAuthenticated ? 'true' : 'false');
+      }, [role, isCreatorAuthenticated]);
+
+      useEffect(() => {
+        localStorage.setItem('ec_exams', JSON.stringify(exams));
+      }, [exams]);
+
+      useEffect(() => {
+        localStorage.setItem('ec_history', JSON.stringify(history));
+      }, [history]);
+
+      // Timer countdown effect
+      useEffect(() => {
+        let timer;
+        if (viewMode === 'take_exam' && timeLeft > 0) {
+          timer = setInterval(() => {
+            setTimeLeft(prev => {
+              if (prev <= 1) {
+                clearInterval(timer);
+                handleSubmitExam();
+                return 0;
+              }
+              return prev - 1;
+            });
+          }, 1000);
+        }
+        return () => clearInterval(timer);
+      }, [viewMode, timeLeft]);
+
+      const navigateViewMode = (mode) => {
+        setViewMode(mode);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const toggleTheme = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+
+      const handleRoleClick = (targetRole) => {
+        if (targetRole === 'student') {
+          setRole('student');
+          navigateViewMode('catalog');
+        } else {
+          if (!isCreatorAuthenticated) {
+            setAuthError('');
+            setLoginForm({ email: 'creator@examcraft.com', passcode: '' });
+            setShowAuthModal(true);
+          } else {
+            setRole('creator');
+            navigateViewMode('create_exam');
+          }
+        }
+      };
+
+      const handleSecurityLoginSubmit = (e) => {
+        e.preventDefault();
+        if (loginForm.passcode === '1234' || loginForm.passcode === 'admin123') {
+          setIsCreatorAuthenticated(true);
+          setRole('creator');
+          navigateViewMode('create_exam');
+          setShowAuthModal(false);
+          setAuthError('');
+        } else {
+          setAuthError('Access Denied: Invalid Educator Passcode! (Hint: 1234)');
+        }
+      };
+
+      const handleLogoutCreator = () => {
+        setIsCreatorAuthenticated(false);
+        setRole('student');
+        navigateViewMode('catalog');
+      };
+
+      // Student File Upload Handler (Student ID / Verification Document)
+      const handleStudentIdFileUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          setStudentIdFile(file.name);
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            setStudentIdPreview(reader.result);
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+
+      // Educator Exam Batch File Upload (JSON/TXT/PDF)
+      const handleBatchExamFileUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          setNewExamForm(prev => ({ ...prev, paperFile: file, paperFileName: file.name }));
+
+          // If JSON file uploaded, attempt auto-parse questions
+          if (file.type === "application/json" || file.name.endsWith(".json")) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+              try {
+                const parsed = JSON.parse(event.target.result);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                  setNewExamForm(prev => ({
+                    ...prev,
+                    questions: parsed.map((item, idx) => ({
+                      question: item.question || `Question #${idx + 1}`,
+                      options: item.options || ['Option A', 'Option B', 'Option C', 'Option D'],
+                      correct: item.correct !== undefined ? item.correct : 0,
+                      explanation: item.explanation || 'Imported question.'
+                    }))
+                  }));
+                  alert(`Successfully auto-imported ${parsed.length} questions from ${file.name}!`);
+                }
+              } catch (err) {
+                console.log('JSON parse skipped:', err);
+              }
+            };
+            reader.readAsText(file);
+          }
+        }
+      };
+
+      // Question Diagram Image File Upload Handler
+      const handleQuestionImageUpload = (qIdx, e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const updated = [...newExamForm.questions];
+            updated[qIdx].imageFile = file.name;
+            updated[qIdx].imagePreview = reader.result;
+            setNewExamForm({ ...newExamForm, questions: updated });
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+
+      const handleStartExam = (exam) => {
+        setActiveExam(exam);
+        setCurrentQIdx(0);
+        setUserAnswers({});
+        setFlaggedQ({});
+        setTimeLeft(exam.durationMinutes * 60);
+        navigateViewMode('take_exam');
+      };
+
+      const handleSubmitExam = () => {
+        if (!activeExam) return;
+        let correctCount = 0;
+        const details = activeExam.questions.map(q => {
+          const choice = userAnswers[q.id];
+          const isCorrect = choice === q.correct;
+          if (isCorrect) correctCount++;
+          return { questionId: q.id, choice, correct: q.correct, isCorrect, question: q.question, options: q.options, explanation: q.explanation };
+        });
+
+        const percentage = Math.round((correctCount / activeExam.questions.length) * 100);
+        const passed = percentage >= activeExam.passingScore;
+
+        const resultObj = {
+          id: 'RES-' + Date.now(),
+          studentName: 'Alex Johnson',
+          studentEmail: 'alex@student.com',
+          verifiedFile: studentIdFile || 'ID-Verified.pdf',
+          examTitle: activeExam.title,
+          subject: activeExam.subject,
+          date: new Date().toLocaleDateString(),
+          totalQuestions: activeExam.questions.length,
+          correctCount,
+          percentage,
+          passed,
+          details
+        };
+
+        setHistory([resultObj, ...history]);
+        setLatestResult(resultObj);
+        navigateViewMode('results');
+      };
+
+      const handleAddQuestionField = () => {
+        setNewExamForm({
+          ...newExamForm,
+          questions: [
+            ...newExamForm.questions,
+            { question: '', options: ['', '', '', ''], correct: 0, explanation: '', imageFile: null, imagePreview: null }
+          ]
+        });
+      };
+
+      const handleRemoveQuestionField = (qIdx) => {
+        if (newExamForm.questions.length <= 1) return;
+        setNewExamForm({
+          ...newExamForm,
+          questions: newExamForm.questions.filter((_, i) => i !== qIdx)
+        });
+      };
+
+      const handleQuestionChange = (idx, field, value) => {
+        const updated = [...newExamForm.questions];
+        updated[idx][field] = value;
+        setNewExamForm({ ...newExamForm, questions: updated });
+      };
+
+      const handleOptionChange = (qIdx, optIdx, value) => {
+        const updated = [...newExamForm.questions];
+        updated[qIdx].options[optIdx] = value;
+        setNewExamForm({ ...newExamForm, questions: updated });
+      };
+
+      const handleCreateExamSubmit = (e) => {
+        e.preventDefault();
+        const createdExam = {
+          id: 'exam-' + Date.now(),
+          title: newExamForm.title,
+          subject: newExamForm.subject,
+          durationMinutes: Number(newExamForm.durationMinutes),
+          passingScore: Number(newExamForm.passingScore),
+          difficulty: newExamForm.difficulty,
+          attachedPaperFile: newExamForm.paperFileName || null,
+          creator: 'Prof. Alan Turing',
+          questions: newExamForm.questions.map((q, i) => ({
+            id: i + 1,
+            question: q.question,
+            options: q.options,
+            correct: Number(q.correct),
+            explanation: q.explanation || 'Assessment question.',
+            diagramImage: q.imagePreview || null
+          }))
+        };
+
+        setExams([createdExam, ...exams]);
+        alert(`Exam "${createdExam.title}" created successfully with attached files!`);
+        navigateViewMode('catalog');
+      };
+
+      const formatTime = (secs) => {
+        const m = Math.floor(secs / 60);
+        const s = secs % 60;
+        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+      };
+
+      return (
+        <div className="app">
+          {/* Header */}
+          <nav className="navbar">
+            <div className="container nav-container">
+              <a href="#" className="brand-logo" onClick={() => navigateViewMode('catalog')}>
+                <i className="fa-solid fa-graduation-cap"></i> ExamCraft
+              </a>
+
+              {viewMode !== 'take_exam' && (
+                <ul className="nav-links">
+                  <li><span className={`nav-item ${viewMode === 'catalog' ? 'active' : ''}`} onClick={() => navigateViewMode('catalog')}>Exams Catalog</span></li>
+                  {role === 'student' ? (
+                    <li><span className={`nav-item ${viewMode === 'results' ? 'active' : ''}`} onClick={() => navigateViewMode('results')}>My Results ({history.length})</span></li>
+                  ) : (
+                    <>
+                      <li><span className={`nav-item ${viewMode === 'create_exam' ? 'active' : ''}`} onClick={() => navigateViewMode('create_exam')}>Create New Exam</span></li>
+                      <li><span className={`nav-item ${viewMode === 'analytics' ? 'active' : ''}`} onClick={() => navigateViewMode('analytics')}>Student Log ({history.length})</span></li>
+                    </>
+                  )}
+                </ul>
+              )}
+
+              <div className="nav-actions">
+                <button className="btn-icon" onClick={toggleTheme} title="Toggle Theme">
+                  <i className={`fa-solid ${theme === 'dark' ? 'fa-sun' : 'fa-moon'}`}></i>
+                </button>
+
+                {/* Segmented Role Switcher */}
+                {viewMode !== 'take_exam' && (
+                  <div className="role-toggle-bar">
+                    <button 
+                      className={`role-pill ${role === 'student' ? 'active' : ''}`}
+                      onClick={() => handleRoleClick('student')}
+                    >
+                      <i className="fa-solid fa-user-graduate"></i> Student
+                    </button>
+                    <button 
+                      className={`role-pill ${role === 'creator' ? 'active' : ''}`}
+                      onClick={() => handleRoleClick('creator')}
+                    >
+                      <i className={`fa-solid ${isCreatorAuthenticated ? 'fa-pen-ruler' : 'fa-lock'}`}></i> 
+                      {isCreatorAuthenticated ? 'Creator' : 'Creator 🔒'}
+                    </button>
+                  </div>
+                )}
+
+                {role === 'creator' && isCreatorAuthenticated && viewMode !== 'take_exam' && (
+                  <button className="btn btn-secondary" style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem', color: 'var(--text-muted)' }} onClick={handleLogoutCreator} title="Lock Creator Session">
+                    <i className="fa-solid fa-arrow-right-from-bracket"></i> Lock
+                  </button>
+                )}
+              </div>
+            </div>
+          </nav>
+
+          {/* Main Body Container */}
+          <div className="page-container">
+            {/* Welcome Banner */}
+            {viewMode !== 'take_exam' && (
+              <div className="role-welcome-banner">
+                <div>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--accent-cyan)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                    Active Workspace Mode
+                  </span>
+                  <h2 style={{ fontSize: '1.6rem', fontWeight: '800', marginTop: '0.2rem' }}>
+                    {role === 'student' ? '🎓 Student Assessment Workspace' : '🔒 Educator & Exam Creator Panel'}
+                  </h2>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
+                    {role === 'student' 
+                      ? 'Welcome Alex Johnson • Take timed quizzes, upload identity verification files, and view scores.' 
+                      : 'Authenticated Educator Panel • Upload question bank files, design assessments, and inspect submissions.'}
+                  </p>
+                </div>
+
+                <div style={{ display: 'flex', gap: '1rem' }}>
+                  {role === 'student' ? (
+                    <button className="btn btn-cyan" onClick={() => navigateViewMode('catalog')}>
+                      Exams ({exams.length})
+                    </button>
+                  ) : (
+                    <button className="btn btn-cyan" onClick={() => navigateViewMode('create_exam')}>
+                      <i className="fa-solid fa-plus"></i> New Exam
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* EXAMS CATALOG VIEW */}
+            {viewMode === 'catalog' && (
+              <div>
+                {/* Student Identity Verification File Upload Box */}
+                {role === 'student' && (
+                  <div className="glass" style={{ padding: '1.5rem 2rem', marginBottom: '2.5rem', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div>
+                      <h4 style={{ fontSize: '1.1rem', marginBottom: '0.25rem' }}>Student Identity Verification File</h4>
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Upload your Student ID Card / Admit Card document (PDF, PNG, JPG)</p>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                      <div className="file-dropzone" style={{ padding: '0.65rem 1.25rem', marginBottom: 0 }}>
+                        <i className="fa-solid fa-cloud-arrow-up"></i> Select Document File
+                        <input type="file" accept="image/*,.pdf" onChange={handleStudentIdFileUpload} />
+                      </div>
+
+                      {studentIdFile && (
+                        <div className="file-name-badge">
+                          <i className="fa-solid fa-file-check"></i> {studentIdFile}
+                        </div>
+                      )}
+                      {studentIdPreview && (
+                        <img src={studentIdPreview} alt="Student ID Preview" className="file-preview-thumb" style={{ marginTop: 0, width: '45px', height: '45px' }} />
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid-cards">
+                  {exams.map(exam => (
+                    <div key={exam.id} className="exam-card glass">
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--accent-cyan)', fontWeight: '700' }}>{exam.subject.toUpperCase()}</span>
+                          <span className={`badge badge-${exam.difficulty.toLowerCase()}`}>{exam.difficulty}</span>
+                        </div>
+                        <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem' }}>{exam.title}</h3>
+                        <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+                          Created by: <strong>{exam.creator}</strong>
+                        </p>
+                        {exam.attachedPaperFile && (
+                          <div className="file-name-badge" style={{ marginBottom: '1rem' }}>
+                            <i className="fa-solid fa-paperclip"></i> {exam.attachedPaperFile}
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.25rem', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
+                          <span><i className="fa-solid fa-clock"></i> {exam.durationMinutes} mins</span>
+                          <span><i className="fa-solid fa-circle-question"></i> {exam.questions.length} Qs</span>
+                          <span><i className="fa-solid fa-trophy"></i> {exam.passingScore}% Pass</span>
+                        </div>
+
+                        {role === 'student' ? (
+                          <button className="btn btn-cyan" style={{ width: '100%', justifyContent: 'center' }} onClick={() => handleStartExam(exam)}>
+                            Start Test <i className="fa-solid fa-play"></i>
+                          </button>
+                        ) : (
+                          <button className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center', borderColor: 'var(--danger)', color: 'var(--danger)' }} onClick={() => setExams(exams.filter(e => e.id !== exam.id))}>
+                            Delete Published Exam <i className="fa-solid fa-trash"></i>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* TAKE EXAM INTERFACE */}
+            {viewMode === 'take_exam' && activeExam && (
+              <div className="exam-layout">
+                <div className="question-box glass">
+                  <div className="question-header">
+                    <div>
+                      <span style={{ fontSize: '0.85rem', color: 'var(--accent-cyan)', fontWeight: '700' }}>
+                        QUESTION {currentQIdx + 1} OF {activeExam.questions.length}
+                      </span>
+                      <h3 style={{ fontSize: '1.1rem' }}>{activeExam.title}</h3>
+                    </div>
+                    <div className="timer-badge">
+                      <i className="fa-solid fa-stopwatch"></i> {formatTime(timeLeft)}
+                    </div>
+                  </div>
+
+                  {(() => {
+                    const q = activeExam.questions[currentQIdx];
+                    return (
+                      <div>
+                        <h2 className="question-title">{q.question}</h2>
+                        
+                        {/* Display question diagram image if attached */}
+                        {q.diagramImage && (
+                          <div style={{ marginBottom: '1.5rem', textAlign: 'center' }}>
+                            <img src={q.diagramImage} alt="Question Diagram" style={{ maxWidth: '100%', maxHeight: '250px', borderRadius: '12px', border: '1px solid var(--border-color)' }} />
+                          </div>
+                        )}
+
+                        <div className="options-list">
+                          {q.options.map((opt, idx) => {
+                            const isSelected = userAnswers[q.id] === idx;
+                            return (
+                              <div 
+                                key={idx} 
+                                className={`option-card ${isSelected ? 'selected' : ''}`}
+                                onClick={() => setUserAnswers({ ...userAnswers, [q.id]: idx })}
+                              >
+                                <span className="option-letter">
+                                  {isSelected ? <i className="fa-solid fa-check"></i> : String.fromCharCode(65 + idx)}
+                                </span>
+                                <span style={{ flexGrow: 1 }}>{opt}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <button className="btn btn-secondary" disabled={currentQIdx === 0} onClick={() => setCurrentQIdx(prev => prev - 1)}>
+                            <i className="fa-solid fa-chevron-left"></i> Previous
+                          </button>
+
+                          <button className="btn btn-secondary" onClick={() => setFlaggedQ({ ...flaggedQ, [q.id]: !flaggedQ[q.id] })}>
+                            <i className="fa-solid fa-flag" style={{ color: flaggedQ[q.id] ? 'var(--warning)' : 'inherit' }}></i> Flag
+                          </button>
+
+                          {currentQIdx < activeExam.questions.length - 1 ? (
+                            <button className="btn btn-cyan" onClick={() => setCurrentQIdx(prev => prev + 1)}>
+                              Next <i className="fa-solid fa-chevron-right"></i>
+                            </button>
+                          ) : (
+                            <button className="btn btn-cyan" onClick={handleSubmitExam}>
+                              Submit Test <i className="fa-solid fa-check"></i>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                <div className="palette-sidebar glass">
+                  <h4 style={{ marginBottom: '1rem' }}>Question Navigator</h4>
+                  <div className="palette-grid">
+                    {activeExam.questions.map((q, idx) => {
+                      const isCurrent = idx === currentQIdx;
+                      const isAnswered = userAnswers[q.id] !== undefined;
+                      const isFlagged = flaggedQ[q.id];
+
+                      let statusClass = '';
+                      if (isCurrent) statusClass += ' current';
+                      if (isAnswered) statusClass += ' answered';
+                      if (isFlagged) statusClass += ' flagged';
+
+                      return (
+                        <button 
+                          key={q.id} 
+                          className={`palette-num ${statusClass}`}
+                          onClick={() => setCurrentQIdx(idx)}
+                        >
+                          {idx + 1}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button className="btn btn-cyan" style={{ width: '100%', marginTop: '2rem', justifyContent: 'center' }} onClick={handleSubmitExam}>
+                    Submit Test Now
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* RESULTS VIEW */}
+            {viewMode === 'results' && (
+              <div>
+                {latestResult && (
+                  <div className="result-card glass" style={{ marginBottom: '3rem' }}>
+                    <i className={`fa-solid ${latestResult.passed ? 'fa-award' : 'fa-circle-xmark'}`} style={{ fontSize: '4rem', color: latestResult.passed ? 'var(--success)' : 'var(--danger)' }}></i>
+                    <h1 style={{ marginTop: '1rem' }}>{latestResult.passed ? 'Congratulations! Test Passed' : 'Assessment Failed'}</h1>
+                    <p style={{ color: 'var(--text-secondary)' }}>Exam: {latestResult.examTitle}</p>
+
+                    <div className="score-circle">
+                      <span className="score-number">{latestResult.percentage}%</span>
+                      <span className="score-total">{latestResult.correctCount} / {latestResult.totalQuestions} Score</span>
+                    </div>
+
+                    {latestResult.passed && (
+                      <button className="btn btn-cyan" style={{ margin: '1rem 0 2rem' }} onClick={() => setShowCertificateModal(true)}>
+                        <i className="fa-solid fa-certificate"></i> View & Print Completion Certificate
+                      </button>
+                    )}
+
+                    <div style={{ textAlign: 'left', borderTop: '1px solid var(--border-color)', paddingTop: '2rem' }}>
+                      <h3 style={{ marginBottom: '1.5rem' }}>Detailed Answer Review</h3>
+                      {latestResult.details.map((item, idx) => (
+                        <div key={idx} style={{ background: item.isCorrect ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)', padding: '1.25rem', borderRadius: '12px', marginBottom: '1rem', border: `1px solid ${item.isCorrect ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}` }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: '700', marginBottom: '0.5rem' }}>
+                            <span>Q{idx + 1}. {item.question}</span>
+                            <span style={{ color: item.isCorrect ? 'var(--success)' : 'var(--danger)' }}>
+                              {item.isCorrect ? '✓ Correct' : '✗ Incorrect'}
+                            </span>
+                          </div>
+                          <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                            <strong>Your Answer:</strong> {item.choice !== undefined ? item.options[item.choice] : 'Unanswered'}
+                          </p>
+                          <p style={{ fontSize: '0.9rem', color: 'var(--success)' }}>
+                            <strong>Correct Answer:</strong> {item.options[item.correct]}
+                          </p>
+                          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.5rem', fontStyle: 'italic' }}>
+                            Explanation: {item.explanation}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* EXAM CREATOR: CREATE NEW EXAM FORM WITH FILE UPLOADS */}
+            {viewMode === 'create_exam' && role === 'creator' && (
+              <div className="form-wrapper-box">
+                <h2 style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '0.5rem' }}>Create New Examination</h2>
+                <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>Define exam parameters, upload question bank files, or build MCQs manually.</p>
+
+                <form onSubmit={handleCreateExamSubmit}>
+                  {/* Educator Batch File Upload Zone */}
+                  <div className="file-dropzone">
+                    <i className="fa-solid fa-cloud-arrow-up" style={{ fontSize: '2.5rem', color: 'var(--accent-cyan)', marginBottom: '0.5rem' }}></i>
+                    <h3>Upload Exam Paper / Question Bank File</h3>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Drag & drop or click to upload (JSON, CSV, TXT, PDF)</p>
+                    <input type="file" accept=".json,.csv,.txt,.pdf" onChange={handleBatchExamFileUpload} />
+                    
+                    {newExamForm.paperFileName && (
+                      <div className="file-name-badge">
+                        <i className="fa-solid fa-file-lines"></i> Attached File: {newExamForm.paperFileName}
+                      </div>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                    <div>
+                      <label style={{ fontSize: '0.85rem', fontWeight: '600' }}>Exam Title</label>
+                      <input 
+                        type="text" 
+                        required 
+                        className="input-ctrl" 
+                        placeholder="e.g. Python Data Structures Midterm" 
+                        value={newExamForm.title} 
+                        onChange={e => setNewExamForm({ ...newExamForm, title: e.target.value })} 
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.85rem', fontWeight: '600' }}>Subject</label>
+                      <input 
+                        type="text" 
+                        required 
+                        className="input-ctrl" 
+                        placeholder="e.g. Python" 
+                        value={newExamForm.subject} 
+                        onChange={e => setNewExamForm({ ...newExamForm, subject: e.target.value })} 
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem', marginBottom: '2rem' }}>
+                    <div>
+                      <label style={{ fontSize: '0.85rem', fontWeight: '600' }}>Duration (Minutes)</label>
+                      <input 
+                        type="number" 
+                        required 
+                        min="1" 
+                        className="input-ctrl" 
+                        value={newExamForm.durationMinutes} 
+                        onChange={e => setNewExamForm({ ...newExamForm, durationMinutes: e.target.value })} 
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.85rem', fontWeight: '600' }}>Passing Score (%)</label>
+                      <input 
+                        type="number" 
+                        required 
+                        min="1" 
+                        max="100" 
+                        className="input-ctrl" 
+                        value={newExamForm.passingScore} 
+                        onChange={e => setNewExamForm({ ...newExamForm, passingScore: e.target.value })} 
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '0.85rem', fontWeight: '600' }}>Difficulty</label>
+                      <select className="input-ctrl" value={newExamForm.difficulty} onChange={e => setNewExamForm({ ...newExamForm, difficulty: e.target.value })}>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Question Builder List */}
+                  <h3 style={{ marginBottom: '1rem', borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem' }}>Question Builder</h3>
+                  
+                  {newExamForm.questions.map((q, qIdx) => (
+                    <div key={qIdx} style={{ background: 'var(--bg-surface)', padding: '1.5rem', borderRadius: '12px', marginBottom: '1.5rem', border: '1px solid var(--border-color)', position: 'relative' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                        <h4 style={{ color: 'var(--accent-cyan)' }}>Question #{qIdx + 1}</h4>
+                        {newExamForm.questions.length > 1 && (
+                          <button type="button" style={{ background: 'transparent', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '0.9rem' }} onClick={() => handleRemoveQuestionField(qIdx)}>
+                            <i className="fa-solid fa-trash"></i> Remove
+                          </button>
+                        )}
+                      </div>
+
+                      <input 
+                        type="text" 
+                        required 
+                        className="input-ctrl" 
+                        placeholder="Enter question text here..." 
+                        style={{ marginBottom: '1rem' }}
+                        value={q.question} 
+                        onChange={e => handleQuestionChange(qIdx, 'question', e.target.value)} 
+                      />
+
+                      {/* Question Image Attachment File Input */}
+                      <div style={{ marginBottom: '1rem' }}>
+                        <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '0.25rem' }}>
+                          Attach Diagram / Reference Image File (Optional)
+                        </label>
+                        <input 
+                          type="file" 
+                          accept="image/*" 
+                          className="input-ctrl" 
+                          style={{ padding: '0.4rem 0.85rem' }} 
+                          onChange={e => handleQuestionImageUpload(qIdx, e)} 
+                        />
+                        {q.imagePreview && (
+                          <img src={q.imagePreview} alt="Diagram preview" className="file-preview-thumb" />
+                        )}
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1rem' }}>
+                        {q.options.map((opt, optIdx) => (
+                          <input 
+                            key={optIdx} 
+                            type="text" 
+                            required 
+                            className="input-ctrl" 
+                            placeholder={`Option ${String.fromCharCode(65 + optIdx)}`} 
+                            value={opt} 
+                            onChange={e => handleOptionChange(qIdx, optIdx, e.target.value)} 
+                          />
+                        ))}
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1rem' }}>
+                        <div>
+                          <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Correct Answer Option</label>
+                          <select className="input-ctrl" value={q.correct} onChange={e => handleQuestionChange(qIdx, 'correct', Number(e.target.value))}>
+                            <option value={0}>Option A</option>
+                            <option value={1}>Option B</option>
+                            <option value={2}>Option C</option>
+                            <option value={3}>Option D</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Explanation Text</label>
+                          <input 
+                            type="text" 
+                            className="input-ctrl" 
+                            placeholder="Explanation for students..." 
+                            value={q.explanation} 
+                            onChange={e => handleQuestionChange(qIdx, 'explanation', e.target.value)} 
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
+                  <button type="button" className="btn btn-secondary" style={{ width: '100%', marginBottom: '1.5rem' }} onClick={handleAddQuestionField}>
+                    <i className="fa-solid fa-plus"></i> Add Another Question
+                  </button>
+
+                  <button type="submit" className="btn btn-cyan" style={{ width: '100%', justifyContent: 'center' }}>
+                    Publish Examination To Portal
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* EXAM CREATOR: STUDENT ANALYTICS */}
+            {viewMode === 'analytics' && role === 'creator' && (
+              <div>
+                <h2>Student Performance & Submissions Log</h2>
+                <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>Review all submitted test results across student accounts.</p>
+
+                {history.length === 0 ? (
+                  <div className="glass" style={{ padding: '3rem', textAlign: 'center' }}>
+                    <i className="fa-solid fa-chart-pie" style={{ fontSize: '3rem', color: 'var(--text-muted)', marginBottom: '1rem' }}></i>
+                    <h3>No student submissions recorded yet</h3>
+                  </div>
+                ) : (
+                  <div className="glass" style={{ borderRadius: '16px', overflow: 'hidden' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                      <thead style={{ background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-color)' }}>
+                        <tr>
+                          <th style={{ padding: '1rem' }}>Student Name</th>
+                          <th style={{ padding: '1rem' }}>ID Document</th>
+                          <th style={{ padding: '1rem' }}>Exam Title</th>
+                          <th style={{ padding: '1rem' }}>Date</th>
+                          <th style={{ padding: '1rem' }}>Score</th>
+                          <th style={{ padding: '1rem' }}>Result</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {history.map(item => (
+                          <tr key={item.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                            <td style={{ padding: '1rem', fontWeight: '600' }}>{item.studentName}</td>
+                            <td style={{ padding: '1rem' }}>
+                              <span className="file-name-badge" style={{ marginTop: 0 }}>
+                                <i className="fa-solid fa-id-card"></i> {item.verifiedFile || 'Attached'}
+                              </span>
+                            </td>
+                            <td style={{ padding: '1rem' }}>{item.examTitle}</td>
+                            <td style={{ padding: '1rem', color: 'var(--text-muted)' }}>{item.date}</td>
+                            <td style={{ padding: '1rem', fontWeight: '800', color: item.passed ? 'var(--success)' : 'var(--danger)' }}>{item.percentage}%</td>
+                            <td style={{ padding: '1rem' }}>
+                              <span className={`badge ${item.passed ? 'badge-easy' : 'badge-hard'}`}>
+                                {item.passed ? 'PASSED' : 'FAILED'}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* EDUCATOR SECURITY AUTHENTICATION MODAL */}
+          {showAuthModal && (
+            <div className="modal-overlay">
+              <div className="modal-card glass" style={{ maxWidth: '450px', width: '100%', padding: '2.5rem', borderRadius: '16px' }}>
+                <button className="modal-close" onClick={() => setShowAuthModal(false)}>
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+
+                <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+                  <i className="fa-solid fa-user-shield" style={{ fontSize: '3rem', color: 'var(--accent-cyan)', marginBottom: '0.75rem' }}></i>
+                  <h2 style={{ fontSize: '1.6rem', fontWeight: '800' }}>Educator Security Verification</h2>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '0.25rem' }}>
+                    Enter educator passcode to access Exam Creator tools.
+                  </p>
+                </div>
+
+                {authError && (
+                  <div className="auth-alert-box">
+                    <i className="fa-solid fa-circle-exclamation"></i>
+                    <span>{authError}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleSecurityLoginSubmit}>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-secondary)' }}>Educator Email</label>
+                    <input 
+                      type="email" 
+                      required 
+                      className="input-ctrl" 
+                      value={loginForm.email} 
+                      onChange={e => setLoginForm({ ...loginForm, email: e.target.value })} 
+                    />
+                  </div>
+
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-secondary)' }}>Security Passcode</label>
+                    <input 
+                      type="password" 
+                      required 
+                      className="input-ctrl" 
+                      placeholder="Enter passcode (Hint: 1234)" 
+                      value={loginForm.passcode} 
+                      onChange={e => setLoginForm({ ...loginForm, passcode: e.target.value })} 
+                    />
+                  </div>
+
+                  <div style={{ background: 'var(--bg-surface)', padding: '0.75rem', borderRadius: '8px', border: '1px solid var(--border-color)', marginBottom: '1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    <i className="fa-solid fa-key" style={{ color: 'var(--accent-cyan)' }}></i> Security Passcode: <strong>1234</strong>
+                  </div>
+
+                  <button type="submit" className="btn btn-cyan" style={{ width: '100%', justifyContent: 'center' }}>
+                    Authenticate & Unlock Creator Mode
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* COMPLETION CERTIFICATE MODAL */}
+          {showCertificateModal && latestResult && (
+            <div className="modal-overlay">
+              <div className="modal-card" style={{ maxWidth: '650px', width: '100%', padding: '0', background: 'transparent' }}>
+                <div className="certificate-card">
+                  <button className="modal-close" onClick={() => setShowCertificateModal(false)}>
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                  
+                  <span style={{ fontSize: '0.85rem', color: 'var(--accent-cyan)', fontWeight: '800', letterSpacing: '3px' }}>OFFICIAL CERTIFICATE OF ACHIEVEMENT</span>
+                  <h1 style={{ fontSize: '2.5rem', margin: '1rem 0 0.5rem', fontFamily: 'Outfit' }}>EXAMCRAFT ACADEMY</h1>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>This certifies that</p>
+                  <h2 style={{ fontSize: '2rem', color: '#fff', margin: '0.5rem 0 1.5rem' }}>{latestResult.studentName}</h2>
+                  <p style={{ color: 'var(--text-secondary)', maxWidth: '480px', margin: '0 auto 1.5rem' }}>
+                    has successfully passed the assessment examination in <strong>{latestResult.examTitle}</strong> with a score of <strong>{latestResult.percentage}%</strong>.
+                  </p>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px dashed var(--border-color)', paddingTop: '1.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                    <span>Date Issued: {latestResult.date}</span>
+                    <span>Verification ID: #{latestResult.id}</span>
+                  </div>
+                  <button className="btn btn-cyan" style={{ marginTop: '1.5rem' }} onClick={() => window.print()}>
+                    <i className="fa-solid fa-print"></i> Print / Save PDF
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
